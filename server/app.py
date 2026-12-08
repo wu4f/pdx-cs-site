@@ -549,6 +549,9 @@ async def admin_upload(request: Request):
         fd, tmp_path = tempfile.mkstemp(dir=str(FILES_DIR), suffix=".part")
         with os.fdopen(fd, "wb") as f:
             f.write(data)
+            # mkstemp creates 0600; the web server (nginx) must be able to read it.
+            # copy2 below carries this mode over to the build/site/files/ mirror.
+            os.fchmod(f.fileno(), 0o644)
         os.replace(tmp_path, str(target))
         tmp_path = None
     except Exception as e:
